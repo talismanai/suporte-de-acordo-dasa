@@ -37,7 +37,7 @@ function Campo({ valor, aoMudar, prefixo, sufixo, editavel, titulo }: { valor: s
   );
 }
 
-function Linha({ p, v, podeCorrigir, aoMudar }: { p: Pedido; v: ValoresEfetivos; podeCorrigir: boolean; aoMudar: () => void }) {
+function Linha({ p, v, podeCorrigir, aoMudar, metodologia }: { p: Pedido; v: ValoresEfetivos; podeCorrigir: boolean; aoMudar: () => void; metodologia: boolean }) {
   const iniciais = { valor: dinheiroCampo(v.valorCalculado), pc: pctCampo(v.pc), gd: gdCampo(v) };
   const [campos, setCampos] = useState(iniciais);
   const [motivo, setMotivo] = useState("");
@@ -76,9 +76,9 @@ function Linha({ p, v, podeCorrigir, aoMudar }: { p: Pedido; v: ValoresEfetivos;
           <span className="ped-acoes">
             {nReflexos > 0 && <button onClick={() => setReflexos(!reflexos)}>{reflexos ? "⌄" : "›"} {nReflexos} {nReflexos === 1 ? "reflexo" : "reflexos"}</button>}
             {np && <button onClick={() => setPorQue(!porQue)}>{porQue ? "⌄" : "›"} por que sem preço</button>}
-            {!np && (p.alavancas || p.procedencia || p.cobertura_gd != null) && <button onClick={() => setOrigem(!origem)}>{origem ? "⌄" : "›"} origem do número</button>}
+            {metodologia && !np && (p.alavancas || p.procedencia || p.cobertura_gd != null) && <button onClick={() => setOrigem(!origem)}>{origem ? "⌄" : "›"} origem do número</button>}
           </span>
-          {v.corrigida && (
+          {metodologia && v.corrigida && (
             <span className="ped-editado">
               editado por {p.corrigido_por_nome ?? "Enter"}{p.corrigido_motivo ? `: ${p.corrigido_motivo}` : ""}
               {podeCorrigir && <button onClick={desfazer}>↺ desfazer</button>}
@@ -117,7 +117,7 @@ function Linha({ p, v, podeCorrigir, aoMudar }: { p: Pedido; v: ValoresEfetivos;
           ))}
         </div>
       )}
-      {origem && (
+      {metodologia && origem && (
         <div className="ped-extra detalhe-linha" style={{ marginTop: 0 }}>
           {p.alavancas && <div>Alavancas: {p.alavancas}</div>}
           {p.n_julgado != null && <div>Julgados no mérito: {p.n_julgado.toLocaleString("pt-BR")}{p.ic95_pp ? `, intervalo de 95% do Pc nacional: ${p.ic95_pp.replace(/-/g, " a ")} pontos` : ""}</div>}
@@ -129,7 +129,7 @@ function Linha({ p, v, podeCorrigir, aoMudar }: { p: Pedido; v: ValoresEfetivos;
   );
 }
 
-export function TabelaPedidos({ linhas, podeCorrigir, aoMudar, totais, valorPedido, encargos, encargosLidos }: {
+export function TabelaPedidos({ linhas, podeCorrigir, aoMudar, totais, valorPedido, encargos, encargosLidos, metodologia }: {
   linhas: { pedido: Pedido; efetivo: ValoresEfetivos }[];
   podeCorrigir: boolean;
   aoMudar: () => void;
@@ -137,6 +137,7 @@ export function TabelaPedidos({ linhas, podeCorrigir, aoMudar, totais, valorPedi
   valorPedido: number | null;
   encargos: { piso: Encargos; teto: Encargos } | null;
   encargosLidos: boolean;
+  metodologia: boolean;
 }) {
   const sub = (rotulo: string, piso: number, teto: number, dica?: string, forte?: boolean) => (
     <div className={"ped-grade ped-rodape" + (forte ? " forte" : "")} style={{ gridTemplateColumns: COLUNAS_PEDIDOS }} title={dica}>
@@ -155,7 +156,7 @@ export function TabelaPedidos({ linhas, podeCorrigir, aoMudar, totais, valorPedi
             <span className="ped-num ped-cab-dica">Gd %<Dica titulo="Grau de deferimento" texto="Quando o pedido é julgado procedente, qual fração do valor o juiz concede. Em faixa: piso a teto." /></span>
             <span className="ped-num">Risco ajustado</span>
           </div>
-          {linhas.map((l) => <Linha key={`${l.pedido.id}:${l.pedido.corrigido_em ?? ""}`} p={l.pedido} v={l.efetivo} podeCorrigir={podeCorrigir} aoMudar={aoMudar} />)}
+          {linhas.map((l) => <Linha key={`${l.pedido.id}:${l.pedido.corrigido_em ?? ""}`} p={l.pedido} v={l.efetivo} podeCorrigir={podeCorrigir} aoMudar={aoMudar} metodologia={metodologia} />)}
           {linhas.length === 0 && <div className="ped-extra vazio">A execução não trouxe pedidos.</div>}
           {encargos && (
             <>
@@ -172,7 +173,7 @@ export function TabelaPedidos({ linhas, podeCorrigir, aoMudar, totais, valorPedi
             <span /><span />
             <span className="mono ped-num ped-destaque">{encargos ? faixaOuValor(encargos.piso.total, encargos.teto.total) : faixaOuValor(totais.riscoPiso, totais.riscoTeto)}</span>
           </div>
-          {!encargosLidos && <div className="ped-extra detalhe-linha" style={{ marginTop: 0 }}>Reflexos, juros, honorários e custas deste caso aparecem depois de "Sincronizar com a plataforma".</div>}
+          {metodologia && !encargosLidos && <div className="ped-extra detalhe-linha" style={{ marginTop: 0 }}>Reflexos, juros, honorários e custas deste caso aparecem depois de "Sincronizar com a plataforma".</div>}
         </div>
       </div>
     </section>

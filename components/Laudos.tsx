@@ -8,8 +8,10 @@ const capitalizar = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
  * Cartão "Insalubridade: laudos" (porte do LaudosPorGrau da Verzani, sem o selo que lê documentos da plataforma).
  * `laudos` undefined = contexto gravado antes da leitura dos laudos; null = a execução não trouxe nada de laudo.
  */
-export function LaudosInsalubridade({ laudos, execucao }: { laudos: Laudos | null | undefined; execucao: number | null }) {
-  const origem = execucao ? `Sections insalubridade_* da execução ${execucao}` : undefined;
+export function LaudosInsalubridade({ laudos, execucao, metodologia }: { laudos: Laudos | null | undefined; execucao: number | null; metodologia: boolean }) {
+  const origem = metodologia && execucao ? `Sections insalubridade_* da execução ${execucao}` : undefined;
+  // Sem leitura da execução ou sem laudo: a mensagem fala de Rivet e sincronização, só a Enter e a Pipek veem.
+  if (!metodologia && (laudos === undefined || laudos === null)) return null;
   if (laudos === undefined) {
     return (
       <section className="cartao">
@@ -32,7 +34,7 @@ export function LaudosInsalubridade({ laudos, execucao }: { laudos: Laudos | nul
     <section className="cartao painel" style={{ gap: 14 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <span className="eyebrow">Insalubridade: laudos</span>
-        <span className="origem" title={origem}>Banco de laudos</span>
+        {metodologia && <span className="origem" title={origem}>Banco de laudos</span>}
       </div>
 
       {laudos.laudoProprio && (
@@ -50,9 +52,9 @@ export function LaudosInsalubridade({ laudos, execucao }: { laudos: Laudos | nul
         </div>
       )}
 
-      {!laudos.bancoConsultado ? (
+      {!laudos.bancoConsultado ? (!metodologia ? null : (
         <p className="detalhe-linha" style={{ marginTop: 0 }}>Banco de laudos não consultado nesta execução: ela é anterior à consulta ao banco na análise. Rodar a Rivet de novo traz os laudos do local.</p>
-      ) : (
+      )) : (
         <>
           <div className="laudos-grade" style={{ gridTemplateColumns: `repeat(${grupos.length}, minmax(0, 1fr))` }}>
             {grupos.map((g) => (
@@ -75,7 +77,7 @@ export function LaudosInsalubridade({ laudos, execucao }: { laudos: Laudos | nul
           </div>
           <p className="detalhe-linha" style={{ marginTop: 0 }}>
             {total === 0 ? "Nenhum laudo de outro processo no mesmo local de trabalho. " : `${total} ${total === 1 ? "laudo" : "laudos"} de outros processos no mesmo local de trabalho (prova emprestada), pelo grau que o perito constatou. São referência: não afastam o pedido deste processo. `}
-            Quando a análise usa esses laudos no Pc da insalubridade, a linha mostra a conta em "De onde vem o número".
+            {metodologia && <>Quando a análise usa esses laudos no Pc da insalubridade, a linha mostra a conta em "De onde vem o número".</>}
           </p>
         </>
       )}
