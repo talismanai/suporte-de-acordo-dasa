@@ -58,7 +58,6 @@ export function useEu(): { eu: Eu | null; erro: string | null } {
 const ABAS = [
   { chave: "casos", rotulo: "Casos", href: "/casos" },
   { chave: "alcadas", rotulo: "Alçadas", href: "/alcadas" },
-  { chave: "premissas", rotulo: "Premissas", href: "/premissas" },
   { chave: "processamentos", rotulo: "Processamentos", href: "/processamentos" },
   { chave: "auditoria", rotulo: "Auditoria", href: "/auditoria" },
 ];
@@ -89,7 +88,7 @@ export function Shell({ ativa, children, cheia }: { ativa: string; children: (eu
         {/* Etiqueta do grupo só quando a Enter simula outra visão (?as_grupo=), para não esquecer que está nela. */}
         {eu.grupo !== eu.grupoReal && <span className="etiqueta">Visão {ROTULO_GRUPO[eu.grupo]}</span>}
         <nav>
-          {ABAS.filter((a) => (a.chave !== "auditoria" || eu.permissoes.auditoria) && (a.chave !== "premissas" || eu.permissoes.premissas) && (a.chave !== "processamentos" || eu.permissoes.processar)).map((a) => (
+          {ABAS.filter((a) => (a.chave !== "auditoria" || eu.permissoes.auditoria) && (a.chave !== "processamentos" || eu.permissoes.processar)).map((a) => (
             <Link key={a.chave} href={a.href + qs} className={a.chave === ativa ? "ativo" : ""}>{a.rotulo}</Link>
           ))}
         </nav>
