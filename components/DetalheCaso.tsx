@@ -82,6 +82,8 @@ export function DetalheCaso({ id, eu, aoMudar }: { id: string; eu: Eu; aoMudar: 
   const campoAudiencia = <CampoAudiencia audiencia={d.audiencia} podeCorrigir={eu.permissoes.corrigirAudiencia} casoId={id} aoMudar={() => { carregar(); aoMudar(); }} />;
   const ctx = caso.contexto ?? {};
   const info = infoDoContexto(ctx);
+  // Metodologia (premissas, alavancas, execução, Rivet) é da Enter e da Pipek; a Dasa vê só o resultado.
+  const metodologia = eu.permissoes.premissas;
   const cobRivet = parsePercentual(caso.rivet_cobertura_gd);
   const correcoes = linhas.filter((l: any) => l.efetivo.corrigida).length;
   const somaBate = caso.rivet_total_risco_piso != null && caso.rivet_total_risco_teto != null
@@ -198,7 +200,7 @@ export function DetalheCaso({ id, eu, aoMudar }: { id: string; eu: Eu; aoMudar: 
             <div className="secao">
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                 <span className="eyebrow">02 — Resumo do processo</span>
-                <span className="origem" title={`Section resumo_do_caso da execução ${info.execucao ?? ""}`}>Sumário da análise</span>
+                {metodologia && <span className="origem" title={`Section resumo_do_caso da execução ${info.execucao ?? ""}`}>Sumário da análise</span>}
               </div>
               <p className="resumo">{info.resumo || "—"}</p>
             </div>
@@ -214,17 +216,17 @@ export function DetalheCaso({ id, eu, aoMudar }: { id: string; eu: Eu; aoMudar: 
           <Numero rotulo="Não precificados" valor={String(totais.naoPrecificadas)} nota={totais.naoPrecificadas ? `${brl(totais.valorNaoPrecificado)} calculados ficam fora do risco` : "Todas as linhas têm Pc e Gd"} />
         </div>
 
-        {!somaBate && correcoes === 0 && caso.rivet_total_risco_piso != null && (
+        {metodologia && !somaBate && correcoes === 0 && caso.rivet_total_risco_piso != null && (
           <div className="aviso alerta">A soma das linhas ({brl(totais.riscoPiso)} a {brl(totais.riscoTeto)}) difere do total que a Rivet devolveu ({brl(caso.rivet_total_risco_piso)} a {brl(caso.rivet_total_risco_teto)}). Confira a execução antes de usar o número.</div>
         )}
-        {correcoes > 0 && <div className="aviso">Os totais incluem {correcoes} {correcoes === 1 ? "correção" : "correções"} da Enter. Total da Rivet sem correção: {brl(caso.rivet_total_risco_piso)} a {brl(caso.rivet_total_risco_teto)}.</div>}
+        {metodologia && correcoes > 0 && <div className="aviso">Os totais incluem {correcoes} {correcoes === 1 ? "correção" : "correções"} da Enter. Total da Rivet sem correção: {brl(caso.rivet_total_risco_piso)} a {brl(caso.rivet_total_risco_teto)}.</div>}
 
         <TabelaPedidos linhas={linhas} podeCorrigir={d.podeCorrigir} aoMudar={() => { carregar(); aoMudar(); }} totais={totais}
-          valorPedido={d.valorPedido} encargos={d.encargos} encargosLidos={d.encargosLidos} />
-        <p className="detalhe-linha" style={{ marginTop: -6 }}>Premissas {caso.rivet_versao_premissas || SEM_LEITURA}, base de {caso.rivet_premissas_as_of || SEM_LEITURA}. Cobertura do Gd do caso: {pctCobertura(cobRivet)}. Pc e Gd por verba, fatores por alavanca e a origem de cada número ficam em "origem do número", em cada pedido.</p>
+          valorPedido={d.valorPedido} encargos={d.encargos} encargosLidos={d.encargosLidos} metodologia={metodologia} />
+        {metodologia && <p className="detalhe-linha" style={{ marginTop: -6 }}>Premissas {caso.rivet_versao_premissas || SEM_LEITURA}, base de {caso.rivet_premissas_as_of || SEM_LEITURA}. Cobertura do Gd do caso: {pctCobertura(cobRivet)}. Pc e Gd por verba, fatores por alavanca e a origem de cada número ficam em "origem do número", em cada pedido.</p>}
 
         {temPedidoInsalubridade(linhas.map((l: any) => String(l.pedido.categoria ?? ""))) && (
-          <LaudosInsalubridade laudos={info ? info.laudos : undefined} execucao={info?.execucao ?? null} />
+          <LaudosInsalubridade laudos={info ? info.laudos : undefined} execucao={info?.execucao ?? null} metodologia={metodologia} />
         )}
 
         {alcada?.status === "liberada" && <Negociacao casoId={id} negociacao={negociacao} valorLiberado={alcada.valor_liberado} podeEditar={eu.permissoes.editarNegociacao} aoSalvar={() => { carregar(); aoMudar(); }} />}
@@ -262,7 +264,7 @@ export function DetalheCaso({ id, eu, aoMudar }: { id: string; eu: Eu; aoMudar: 
             <span className="eyebrow">Alçada de acordo</span>
             <div className="detalhe-linha" style={{ marginTop: 0 }}>
               {politicaOk ? "Política de alçada configurada. Valor acima do parâmetro pede aprovação da Enter." : <><strong>{MENSAGEM_NAO_CONFIGURADA}.</strong> A liberação vale sem limite e a auditoria marca que não havia política.</>}
-              {caso.rivet_alcada && caso.rivet_alcada.status && <><br />Sinalização da Rivet: {caso.rivet_alcada.status}{caso.rivet_alcada.falta.length ? `. Falta: ${caso.rivet_alcada.falta.join("; ")}` : ""}</>}
+              {metodologia && caso.rivet_alcada && caso.rivet_alcada.status && <><br />Sinalização da Rivet: {caso.rivet_alcada.status}{caso.rivet_alcada.falta.length ? `. Falta: ${caso.rivet_alcada.falta.join("; ")}` : ""}</>}
             </div>
 
             {alcada ? (

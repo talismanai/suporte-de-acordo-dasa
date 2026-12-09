@@ -8,7 +8,7 @@ import { ROTULO_GRUPO, type Grupo } from "@/lib/types";
 
 export interface Eu {
   email: string; nome: string; grupo: Grupo; grupoReal: Grupo; demo: boolean;
-  permissoes: { validar: boolean; corrigir: boolean; liberarAlcada: boolean; aprovarAlcada: boolean; editarNegociacao: boolean; auditoria: boolean; politica: boolean; sincronizar: boolean; processar: boolean; corrigirAudiencia: boolean };
+  permissoes: { validar: boolean; corrigir: boolean; liberarAlcada: boolean; aprovarAlcada: boolean; editarNegociacao: boolean; auditoria: boolean; premissas: boolean; politica: boolean; sincronizar: boolean; processar: boolean; corrigirAudiencia: boolean };
 }
 
 /** Querystring que acompanha todo link e toda chamada (simulação de login e de grupo no demo). */
@@ -89,7 +89,7 @@ export function Shell({ ativa, children, cheia }: { ativa: string; children: (eu
         {/* Etiqueta do grupo só quando a Enter simula outra visão (?as_grupo=), para não esquecer que está nela. */}
         {eu.grupo !== eu.grupoReal && <span className="etiqueta">Visão {ROTULO_GRUPO[eu.grupo]}</span>}
         <nav>
-          {ABAS.filter((a) => (a.chave !== "auditoria" || eu.permissoes.auditoria) && (a.chave !== "processamentos" || eu.permissoes.processar)).map((a) => (
+          {ABAS.filter((a) => (a.chave !== "auditoria" || eu.permissoes.auditoria) && (a.chave !== "premissas" || eu.permissoes.premissas) && (a.chave !== "processamentos" || eu.permissoes.processar)).map((a) => (
             <Link key={a.chave} href={a.href + qs} className={a.chave === ativa ? "ativo" : ""}>{a.rotulo}</Link>
           ))}
         </nav>
